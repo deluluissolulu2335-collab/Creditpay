@@ -1,0 +1,36 @@
+name: CREDÉ Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate Prisma schema & generate client
+        run: |
+          npx prisma validate
+          npx prisma generate
+        env:
+          DATABASE_URL: postgresql://crede:crede@localhost:5432/crede?schema=public
+
+      - name: TypeScript strict typecheck
+        run: npm run typecheck
+
+      - name: Build NestJS backend
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test -- --ci

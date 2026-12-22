@@ -1,0 +1,19 @@
+# Secrets & local env (NEVER commit!)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Portable local tooling (huge binaries — never push to GitHub!)
+.tools/
+
+# Dependencies & build outputs
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# OS & logs
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1133 @@
+// -----------------------------------------------------------------------------
+// CREDÉ — Normalized PostgreSQL Schema (Prisma 5)
+// Monetary values are stored strictly as BigInt minor units (e.g. INR paise).
+// NO raw card numbers, CVVs, PINs, or magnetic-stripe data are ever stored.
+// -----------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// ENUMS
+// =============================================================================
+
+enum RoleName {
+  CUSTOMER
+  REWARDS_PARTICIPANT
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DELETION_REQUESTED
+  DELETED
+}
+
+enum VerificationStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PaymentMethodType {
+  CARD_TOKEN
+  UPI_MANDATE
+  BANK_ACCOUNT_TOKEN
+  WALLET_TOKEN
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  REQUIRES_ACTION
+  AUTHORIZED
+  CAPTURED
+  SETTLED
+  FAILED
+  CANCELLED
+  REFUNDED
+  DISPUTED
+}
+
+enum MarketplaceIntegrationStatus {
+  NOT_CONNECTED
+  SANDBOX
+  SIMULATED
+  PENDING_APPROVAL
+  ACTIVE
+  DEGRADED
+  DISABLED
+}
+
+enum OrderStatus {
+  INITIATED
+  PAYMENT_PENDING
+  PAYMENT_CONFIRMED
+  PROCESSING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+  DISPUTED
+}
+
+enum RewardStatus {
+  PENDING
+  APPROVED
+  PAYABLE
+  PAID
+  REVERSED
+  EXPIRED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  FAILED
+}
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum LedgerEntryDirection {
+  DEBIT
+  CREDIT
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskAlertStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  READ
+  FAILED
+}
+
+enum ConsentType {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  PAYMENT_AUTHORIZATION
+  REWARDS_PROGRAM
+  MARKETING_COMMUNICATIONS
+  ANALYTICS
+}
+
+// =============================================================================
+// USER MANAGEMENT & AUTHENTICATION
+// =============================================================================
+
+model User {
+  id                  String     @id @default(uuid()) @db.Uuid
+  email               String     @unique
+  passwordHash        String
+  status              UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt     DateTime?
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  isDemo              Boolean    @default(false)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  deletedAt           DateTime?
+
+  profile                 UserProfile?
+  roles                   UserRole[]
+  sessions                UserSession[]
+  devices                 UserDevice[]
+  consents                UserConsent[]
+  identityVerifications   IdentityVerification[]
+  refreshTokens           RefreshToken[]
+  passwordResetTokens     PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  mfaConfiguration        MFAConfiguration?
+  securityEvents          SecurityEvent[]
+  paymentMethods          PaymentMethodReference[]
+  paymentIntents          PaymentIntent[]
+  orders                  MarketplaceOrder[]
+  checkoutSessions        MarketplaceCheckoutSession[]
+  rewardAccount           RewardAccount?
+  rewardAllocations       RewardAllocation[]
+  withdrawalRequests      WithdrawalRequest[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  privacySetting          PrivacySetting?
+  dataExportRequests      DataExportRequest[]
+  accountDeletionRequests AccountDeletionRequest[]
+  fraudAssessments        FraudAssessment[]
+  riskAlerts              RiskAlert[]
+  adminActions            AdminAction[]
+  auditLogs               AuditLog[]
+  supportTickets          SupportTicket[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model UserProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @db.Uuid
+  firstName   String
+  lastName    String
+  phone       String?
+  countryCode String   @default("IN")
+  currency    String   @default("INR")
+  timezone    String   @default("Asia/Kolkata")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  role      RoleName
+  grantedAt DateTime @default(now())
+  grantedBy String?  @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
+}
+
+model UserDevice {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  fingerprint String
+  label       String?
+  userAgent   String?
+  lastIp      String?
+  trusted     Boolean  @default(false)
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions UserSession[]
+
+  @@unique([userId, fingerprint])
+  @@index([userId])
+}
+
+model UserSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  deviceId     String?   @db.Uuid
+  ipAddress    String?
+  userAgent    String?
+  mfaVerified  Boolean   @default(false)
+  expiresAt    DateTime
+  lastActiveAt DateTime  @default(now())
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device        UserDevice?    @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  sessionId  String    @db.Uuid
+  familyId   String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([sessionId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MFAConfiguration {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @unique @db.Uuid
+  enabled         Boolean   @default(false)
+  secretEncrypted String
+  recoveryHashes  String[]
+  verifiedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SecurityEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  eventType String
+  severity  String   @default("INFO")
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([eventType, createdAt])
+}
+
+model UserConsent {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  type      ConsentType
+  version   String
+  granted   Boolean
+  ipAddress String?
+  createdAt DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model IdentityVerification {
+  id              String             @id @default(uuid()) @db.Uuid
+  userId          String             @db.Uuid
+  providerRef     String?
+  level           String             @default("BASIC")
+  status          VerificationStatus @default(PENDING)
+  rejectionReason String?
+  reviewedAt      DateTime?
+  reviewedBy      String?            @db.Uuid
+  isDemo          Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  user      User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents VerificationDocumentReference[]
+
+  @@index([userId, status])
+}
+
+model VerificationDocumentReference {
+  id                     String   @id @default(uuid()) @db.Uuid
+  identityVerificationId String   @db.Uuid
+  documentType           String
+  storageProvider        String
+  objectKey              String
+  checksumSha256         String
+  createdAt              DateTime @default(now())
+
+  identityVerification IdentityVerification @relation(fields: [identityVerificationId], references: [id], onDelete: Cascade)
+
+  @@index([identityVerificationId])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  source    String   @default("landing")
+  createdAt DateTime @default(now())
+}
+
+// =============================================================================
+// PRIVACY & NOTIFICATIONS
+// =============================================================================
+
+model PrivacySetting {
+  id                      String   @id @default(uuid()) @db.Uuid
+  userId                  String   @unique @db.Uuid
+  marketingEmails         Boolean  @default(false)
+  analyticsOptIn          Boolean  @default(false)
+  personalizedOffers      Boolean  @default(false)
+  loginAlerts             Boolean  @default(true)
+  dataRetentionDays       Int      @default(2555)
+  updatedAt               DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DataExportRequest {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  status      String    @default("PENDING")
+  requestedAt DateTime  @default(now())
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AccountDeletionRequest {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  reason      String?
+  status      String    @default("PENDING_REVIEW")
+  requestedAt DateTime  @default(now())
+  processedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @db.Uuid
+  channel   NotificationChannel @default(IN_APP)
+  eventType String
+  title     String
+  body      String
+  status    NotificationStatus  @default(SENT)
+  dedupeKey String              @unique
+  metadata  Json?
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+model NotificationPreference {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @db.Uuid
+  channel   NotificationChannel
+  enabled   Boolean             @default(true)
+  updatedAt DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel])
+}
+
+// =============================================================================
+// PAYMENTS (TOKENIZED REFERENCES ONLY — NO RAW CARD DATA)
+// =============================================================================
+
+model PaymentProvider {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  name      String
+  enabled   Boolean  @default(true)
+  isDemo    Boolean  @default(false)
+  config    Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  paymentMethods PaymentMethodReference[]
+  paymentIntents PaymentIntent[]
+  webhookEvents  PaymentWebhookEvent[]
+}
+
+model PaymentMethodReference {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @db.Uuid
+  providerId        String            @db.Uuid
+  providerMethodRef String
+  type              PaymentMethodType @default(CARD_TOKEN)
+  brand             String?
+  last4             String?
+  expiryMonth       Int?
+  expiryYear        Int?
+  holderLabel       String?
+  isDefault         Boolean           @default(false)
+  isDemo            Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  deletedAt         DateTime?
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider PaymentProvider @relation(fields: [providerId], references: [id])
+  intents  PaymentIntent[]
+
+  @@unique([providerId, providerMethodRef])
+  @@index([userId, deletedAt])
+}
+
+model PaymentIntent {
+  id              String        @id @default(uuid()) @db.Uuid
+  reference       String        @unique
+  idempotencyKey  String        @unique
+  userId          String        @db.Uuid
+  providerId      String        @db.Uuid
+  paymentMethodId String?       @db.Uuid
+  orderId         String?       @db.Uuid
+  providerRef     String?       @unique
+  amountMinor     BigInt
+  currency        String        @default("INR")
+  feeMinor        BigInt        @default(0)
+  status          PaymentStatus @default(CREATED)
+  description     String?
+  clientToken     String?
+  checkoutUrl     String?
+  failureCode     String?
+  failureMessage  String?
+  isDemo          Boolean       @default(false)
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user          User                    @relation(fields: [userId], references: [id])
+  provider      PaymentProvider         @relation(fields: [providerId], references: [id])
+  paymentMethod PaymentMethodReference? @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
+  order         MarketplaceOrder?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  transactions  PaymentTransaction[]
+  authorization PaymentAuthorization?
+  captures      PaymentCapture[]
+  refunds       PaymentRefund[]
+  disputes      PaymentDispute[]
+  rewards       RewardCalculation[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([orderId])
+}
+
+model PaymentTransaction {
+  id              String        @id @default(uuid()) @db.Uuid
+  paymentIntentId String        @db.Uuid
+  reference       String        @unique
+  providerTxnRef  String?       @unique
+  type            String
+  amountMinor     BigInt
+  currency        String        @default("INR")
+  status          PaymentStatus
+  isDemo          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+}
+
+model PaymentAuthorization {
+  id              String   @id @default(uuid()) @db.Uuid
+  paymentIntentId String   @unique @db.Uuid
+  providerAuthRef String   @unique
+  amountMinor     BigInt
+  currency        String   @default("INR")
+  expiresAt       DateTime?
+  authorizedAt    DateTime @default(now())
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+}
+
+model PaymentCapture {
+  id                 String   @id @default(uuid()) @db.Uuid
+  paymentIntentId    String   @db.Uuid
+  providerCaptureRef String   @unique
+  amountMinor        BigInt
+  currency           String   @default("INR")
+  capturedAt         DateTime @default(now())
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+}
+
+model PaymentRefund {
+  id                String   @id @default(uuid()) @db.Uuid
+  paymentIntentId   String   @db.Uuid
+  reference         String   @unique
+  idempotencyKey    String   @unique
+  providerRefundRef String?  @unique
+  amountMinor       BigInt
+  currency          String   @default("INR")
+  reason            String?
+  status            String   @default("PENDING")
+  isDemo            Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+}
+
+model PaymentDispute {
+  id                 String    @id @default(uuid()) @db.Uuid
+  paymentIntentId    String    @db.Uuid
+  providerDisputeRef String    @unique
+  amountMinor        BigInt
+  currency           String    @default("INR")
+  reason             String
+  status             String    @default("OPEN")
+  openedAt           DateTime  @default(now())
+  resolvedAt         DateTime?
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+}
+
+model PaymentWebhookEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  providerId     String    @db.Uuid
+  externalEventId String
+  eventType      String
+  signatureValid Boolean
+  payloadHash    String
+  payload        Json
+  processedAt    DateTime?
+  processingError String?
+  createdAt      DateTime  @default(now())
+
+  provider PaymentProvider @relation(fields: [providerId], references: [id])
+
+  @@unique([providerId, externalEventId])
+  @@index([eventType, createdAt])
+}
+
+// =============================================================================
+// MARKETPLACES & ORDERS
+// =============================================================================
+
+model Marketplace {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  slug               String                       @unique
+  name               String
+  description        String
+  logoRef            String
+  browseUrl          String?
+  integrationStatus  MarketplaceIntegrationStatus @default(NOT_CONNECTED)
+  supportedFeatures  String[]
+  checkoutAvailable  Boolean                      @default(false)
+  isDemo             Boolean                      @default(false)
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+
+  integrations     MarketplaceIntegration[]
+  products         MarketplaceProductReference[]
+  orders           MarketplaceOrder[]
+  checkoutSessions MarketplaceCheckoutSession[]
+  events           MarketplaceEvent[]
+}
+
+model MarketplaceIntegration {
+  id                   String                       @id @default(uuid()) @db.Uuid
+  marketplaceId        String                       @db.Uuid
+  version              String                       @default("1.0.0")
+  integrationType      String                       @default("AFFILIATE")
+  status               MarketplaceIntegrationStatus @default(NOT_CONNECTED)
+  credentialsEncrypted String?
+  rateLimitPerMin      Int                          @default(60)
+  lastHealthCheckAt    DateTime?
+  lastHealthStatus     String?
+  createdAt            DateTime                     @default(now())
+  updatedAt            DateTime                     @updatedAt
+
+  marketplace Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@unique([marketplaceId, version])
+}
+
+model MarketplaceProductReference {
+  id            String   @id @default(uuid()) @db.Uuid
+  marketplaceId String   @db.Uuid
+  externalId    String
+  title         String
+  category      String
+  description   String?
+  priceMinor    BigInt
+  currency      String   @default("INR")
+  imageUrl      String?
+  productUrl    String?
+  isDemo        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  marketplace Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@unique([marketplaceId, externalId])
+  @@index([marketplaceId, category])
+}
+
+model MarketplaceCheckoutSession {
+  id             String    @id @default(uuid()) @db.Uuid
+  reference      String    @unique
+  idempotencyKey String    @unique
+  userId         String    @db.Uuid
+  marketplaceId  String    @db.Uuid
+  orderId        String?   @db.Uuid
+  amountMinor    BigInt
+  currency       String    @default("INR")
+  redirectUrl    String?
+  status         String    @default("CREATED")
+  expiresAt      DateTime
+  isDemo         Boolean   @default(false)
+  metadata       Json?
+  createdAt      DateTime  @default(now())
+
+  user        User              @relation(fields: [userId], references: [id])
+  marketplace Marketplace       @relation(fields: [marketplaceId], references: [id])
+  order       MarketplaceOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([marketplaceId])
+}
+
+model MarketplaceOrder {
+  id               String      @id @default(uuid()) @db.Uuid
+  reference        String      @unique
+  userId           String      @db.Uuid
+  marketplaceId    String      @db.Uuid
+  externalOrderRef String?
+  settlementRef    String?
+  amountMinor      BigInt
+  currency         String      @default("INR")
+  status           OrderStatus @default(INITIATED)
+  isDemo           Boolean     @default(false)
+  metadata         Json?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user             User                         @relation(fields: [userId], references: [id])
+  marketplace      Marketplace                  @relation(fields: [marketplaceId], references: [id])
+  paymentIntents   PaymentIntent[]
+  checkoutSessions MarketplaceCheckoutSession[]
+  rewards          RewardCalculation[]
+
+  @@index([userId, createdAt])
+  @@index([marketplaceId, status])
+  @@index([status])
+}
+
+model MarketplaceEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  marketplaceId   String    @db.Uuid
+  externalEventId String
+  eventType       String
+  payload         Json
+  processedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  marketplace Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@unique([marketplaceId, externalEventId])
+}
+
+// =============================================================================
+// REWARDS & COMMISSION ENGINE (INTEGER MINOR UNITS + BASIS POINTS)
+// =============================================================================
+
+model RewardAccount {
+  id                    String   @id @default(uuid()) @db.Uuid
+  userId                String   @unique @db.Uuid
+  currency              String   @default("INR")
+  pendingMinor          BigInt   @default(0)
+  approvedMinor         BigInt   @default(0)
+  payableMinor          BigInt   @default(0)
+  paidMinor             BigInt   @default(0)
+  reversedMinor         BigInt   @default(0)
+  isDemo                Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allocations  RewardAllocation[]
+  transactions RewardTransaction[]
+  payouts      RewardPayout[]
+}
+
+model RewardCampaign {
+  id             String    @id @default(uuid()) @db.Uuid
+  code           String    @unique
+  name           String
+  description    String
+  active         Boolean   @default(true)
+  totalBps       Int       // e.g. 50 = 0.5%
+  platformBps    Int       // e.g. 20 = 0.2%
+  participantBps Int       // e.g. 30 = 0.3%
+  currency       String    @default("INR")
+  startsAt       DateTime
+  endsAt         DateTime?
+  isDemo         Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  rules        RewardRule[]
+  calculations RewardCalculation[]
+}
+
+model RewardRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  campaignId     String   @db.Uuid
+  name           String
+  minAmountMinor BigInt   @default(0)
+  maxRewardMinor BigInt?
+  totalBps       Int
+  platformBps    Int
+  participantBps Int
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  campaign RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, active])
+}
+
+model RewardCalculation {
+  id                   String       @id @default(uuid()) @db.Uuid
+  reference            String       @unique
+  sourceEventRef       String       @unique
+  campaignId           String       @db.Uuid
+  paymentIntentId      String?      @db.Uuid
+  orderId              String?      @db.Uuid
+  baseAmountMinor      BigInt
+  currency             String       @default("INR")
+  totalBps             Int
+  platformBps          Int
+  participantBps       Int
+  totalRewardMinor     BigInt
+  platformRewardMinor  BigInt
+  participantMinor     BigInt
+  status               RewardStatus @default(PENDING)
+  isDemo               Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  campaign      RewardCampaign     @relation(fields: [campaignId], references: [id])
+  paymentIntent PaymentIntent?     @relation(fields: [paymentIntentId], references: [id], onDelete: SetNull)
+  order         MarketplaceOrder?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  allocations   RewardAllocation[]
+
+  @@index([status])
+  @@index([campaignId])
+}
+
+model RewardAllocation {
+  id            String       @id @default(uuid()) @db.Uuid
+  reference     String       @unique
+  calculationId String       @db.Uuid
+  accountId     String       @db.Uuid
+  userId        String       @db.Uuid
+  recipientType String       // PLATFORM | PARTICIPANT
+  amountMinor   BigInt
+  currency      String       @default("INR")
+  status        RewardStatus @default(PENDING)
+  approvedAt    DateTime?
+  payableAt     DateTime?
+  paidAt        DateTime?
+  reversedAt    DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  calculation RewardCalculation @relation(fields: [calculationId], references: [id], onDelete: Cascade)
+  account     RewardAccount     @relation(fields: [accountId], references: [id])
+  user        User              @relation(fields: [userId], references: [id])
+
+  @@unique([calculationId, recipientType])
+  @@index([userId, status])
+  @@index([accountId, status])
+}
+
+model RewardTransaction {
+  id          String       @id @default(uuid()) @db.Uuid
+  reference   String       @unique
+  accountId   String       @db.Uuid
+  type        String       // ACCRUAL | APPROVAL | PAYABLE | PAYOUT | REVERSAL | EXPIRY
+  status      RewardStatus
+  amountMinor BigInt
+  currency    String       @default("INR")
+  eventRef    String?
+  note        String?
+  createdAt   DateTime     @default(now())
+
+  account RewardAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt])
+}
+
+model RewardPayout {
+  id                String       @id @default(uuid()) @db.Uuid
+  reference         String       @unique
+  idempotencyKey    String       @unique
+  accountId         String       @db.Uuid
+  amountMinor       BigInt
+  currency          String       @default("INR")
+  status            PayoutStatus @default(REQUESTED)
+  destinationLabel  String?
+  providerPayoutRef String?
+  failureReason     String?
+  isDemo            Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  account RewardAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, status])
+}
+
+// =============================================================================
+// DOUBLE-ENTRY FINANCIAL LEDGER (IMMUTABLE)
+// =============================================================================
+
+model LedgerAccount {
+  id        String            @id @default(uuid()) @db.Uuid
+  code      String            @unique
+  name      String
+  type      LedgerAccountType
+  currency  String            @default("INR")
+  createdAt DateTime          @default(now())
+
+  entries LedgerEntry[]
+}
+
+model LedgerJournal {
+  id               String   @id @default(uuid()) @db.Uuid
+  reference        String   @unique
+  eventRef         String   @unique
+  transactionRef   String?
+  description      String
+  currency         String   @default("INR")
+  totalDebitMinor  BigInt
+  totalCreditMinor BigInt
+  reversesId       String?  @unique @db.Uuid
+  isDemo           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  reverses LedgerJournal?  @relation("JournalReversal", fields: [reversesId], references: [id])
+  reversed LedgerJournal?  @relation("JournalReversal")
+  entries  LedgerEntry[]
+
+  @@index([transactionRef])
+  @@index([createdAt])
+}
+
+model LedgerEntry {
+  id          String               @id @default(uuid()) @db.Uuid
+  journalId   String               @db.Uuid
+  accountId   String               @db.Uuid
+  direction   LedgerEntryDirection
+  amountMinor BigInt
+  currency    String               @default("INR")
+  memo        String?
+  createdAt   DateTime             @default(now())
+
+  journal LedgerJournal @relation(fields: [journalId], references: [id])
+  account LedgerAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, createdAt])
+  @@index([journalId])
+}
+
+model SettlementRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  reference     String   @unique
+  providerCode  String
+  batchRef      String?
+  amountMinor   BigInt
+  currency      String   @default("INR")
+  status        String   @default("PENDING")
+  settledAt     DateTime?
+  isDemo        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model ReconciliationRecord {
+  id               String   @id @default(uuid()) @db.Uuid
+  reference        String   @unique
+  scope            String   // LEDGER | PAYMENTS | REWARDS
+  balanced         Boolean
+  discrepancyMinor BigInt   @default(0)
+  currency         String   @default("INR")
+  details          Json?
+  createdAt        DateTime @default(now())
+}
+
+model WithdrawalRequest {
+  id             String       @id @default(uuid()) @db.Uuid
+  reference      String       @unique
+  idempotencyKey String       @unique
+  userId         String       @db.Uuid
+  amountMinor    BigInt
+  currency       String       @default("INR")
+  status         PayoutStatus @default(REQUESTED)
+  complianceNote String?
+  isDemo         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+// =============================================================================
+// ADMINISTRATION, FRAUD, AUDIT & SYSTEM CONFIG
+// =============================================================================
+
+model FraudAssessment {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String?      @db.Uuid
+  entityRef String
+  eventType String
+  score     Int          // 0 - 100
+  severity  RiskSeverity
+  signals   Json
+  createdAt DateTime     @default(now())
+
+  user   User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  alerts RiskAlert[]
+
+  @@index([userId, createdAt])
+  @@index([entityRef])
+}
+
+model RiskAlert {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String?         @db.Uuid
+  assessmentId String?         @db.Uuid
+  category     String
+  severity     RiskSeverity
+  status       RiskAlertStatus @default(OPEN)
+  summary      String
+  notes        String?
+  reviewedBy   String?         @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  user       User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assessment FraudAssessment? @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+
+  @@index([status, severity])
+  @@index([userId])
+}
+
+model AdminAction {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String   @db.Uuid
+  action     String
+  targetType String
+  targetId   String
+  reason     String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  resource  String
+  resourceId String?
+  ipAddress String?
+  requestId String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([resource, resourceId])
+  @@index([createdAt])
+}
+
+model SystemConfiguration {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  value       Json
+  description String?
+  updatedBy   String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+}
+
+model SupportTicket {
+  id        String   @id @default(uuid()) @db.Uuid
+  reference String   @unique
+  userId    String?  @db.Uuid
+  email     String
+  subject   String
+  message   String
+  status    String   @default("OPEN")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model OutboundClickEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  marketplaceId String   @db.Uuid
+  destination   String
+  consentedUser Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([marketplaceId, createdAt])
+}

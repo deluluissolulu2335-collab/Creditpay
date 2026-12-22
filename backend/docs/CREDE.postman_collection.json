@@ -1,0 +1,55 @@
+{
+  "info": {
+    "name": "CREDÉ Backend API (v2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Core API collection for CREDÉ local/demo testing."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "http://localhost:4000/health" } },
+    { "name": "Health Ready", "request": { "method": "GET", "url": "http://localhost:4000/health/ready" } },
+    {
+      "name": "Auth - Login (Demo Customer)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.success && json.data.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"demo.customer@crede.example\",\n  \"password\": \"CredeDemo#2026\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    { "name": "Shopping Platforms - List (9 Indian Retailers)", "request": { "method": "GET", "url": "{{baseUrl}}/marketplaces" } },
+    { "name": "Shopping Platforms - Validate & Log Outbound Click", "request": { "method": "POST", "url": "{{baseUrl}}/marketplaces/amazon/click" } },
+    { "name": "Rewards - Active Campaign Calculator Config", "request": { "method": "GET", "url": "{{baseUrl}}/rewards/calculator-config" } },
+    {
+      "name": "Support - Submit Ticket",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"visitor@example.com\",\n  \"subject\": \"Platform question\",\n  \"message\": \"How do I enable MFA on my CREDÉ account?\"\n}" },
+        "url": "{{baseUrl}}/support/tickets"
+      }
+    },
+    {
+      "name": "Dashboard - Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/dashboard/overview"
+      }
+    }
+  ]
+}

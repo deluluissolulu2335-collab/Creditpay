@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" style="scroll-padding-top: 84px;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CREDÉ — Smarter Payments &amp; Shopping</title>
+  <meta name="description" content="CREDÉ unites India's top shopping platforms with tokenized UPI, e-Banking, and transparent rewards.">
+  <meta name="theme-color" content="#FAF8F3">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='10' fill='%23110F25'/%3E%3Cpath d='M22 11.5C17.6 11.5 14 14.4 14 18s3.6 6.5 8 6.5' stroke='%23FAF8F3' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22.5 8.5l2.5-2' stroke='%23D3EDE2' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='11.2' cy='18' r='2' fill='%23E6DFF8'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'warm-ivory': '#FAF8F3',
+            'soft-cream': '#F4EFE6',
+            'pastel-lavender': '#E6DFF8',
+            'on-pastel-lavender': '#262040',
+            'muted-mint': '#D3EDE2',
+            'on-muted-mint': '#173A2E',
+            'powder-blue': '#D8EAF8',
+            'on-powder-blue': '#1B354D',
+            'gentle-peach': '#FADFD4',
+            'on-gentle-peach': '#4A2518',
+            'success': '#1E6F50',
+            'warning': '#9A5B13',
+            'light-primary': '#110F25',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#26243B',
+            'light-on-primary-container': '#E4DFFE',
+            'light-secondary': '#5F5D68',
+            'light-on-surface': '#1C1B1D',
+            'light-on-surface-variant': '#4D4B52',
+            'light-outline-variant': '#D5CFC6',
+          },
+          borderRadius: { sm: '6px', DEFAULT: '10px', md: '12px', lg: '16px', xl: '24px', full: '9999px' },
+          spacing: { 'gutter-sm': '8px', 'gutter-md': '16px', 'gutter-lg': '24px', 'gutter-xl': '32px', section: '60px' },
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Instrument Sans"', 'sans-serif'],
+            label: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Red Hat Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['54px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '600' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
+            'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+            'display-md-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-sm': ['19px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-lg': ['17px', { lineHeight: '26px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Red+Hat+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .crede-wordmark { font-family: 'Syne', 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.09em; }
+
+    /* Zero-lag GPU-composited animations */
+    @keyframes gentleFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -7px, 0); } }
+    @keyframes modalPop { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    .crede-float { animation: gentleFloat 6s ease-in-out infinite; will-change: transform; }
+    .crede-modal-pop { animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    .crede-card-3d { transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+    .crede-card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .crede-card-back { transform: rotateY(180deg); position: absolute; inset: 0; }
+    .crede-card-3d.is-flipped { transform: rotateY(180deg) !important; }
+
+    .mini-site-card { transition: transform 0.16s ease-out, box-shadow 0.16s ease-out, border-color 0.16s ease-out; will-change: transform; }
+    .mini-site-card:hover { box-shadow: 0 16px 32px rgba(17, 15, 37, 0.09); border-color: rgba(17, 15, 37, 0.25); }
+
+    .upi-tile { transition: transform 0.14s ease-out, background-color 0.14s ease-out, border-color 0.14s ease-out; }
+    .upi-tile:hover { transform: translate3d(0, -3px, 0); }
+    .upi-tile.is-selected { border-color: #FFFFFF !important; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22); }
+
+    .crede-btn { transition: transform 0.1s ease, background-color 0.14s ease; }
+    .crede-btn:active { transform: scale(0.97); }
+    .crede-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+    .crede-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(17, 15, 37, 0.56); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .crede-toast { position: fixed; bottom: 24px; left: 50%; transform: translate3d(-50%, 14px, 0); opacity: 0; pointer-events: none; z-index: 90; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .crede-toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    /* Ultra-smooth GPU scroll progress & section reveals */
+    #crede-scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 70; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #110F25, #6B5B95, #1E6F50); pointer-events: none; will-change: transform; }
+    .crede-reveal { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1), transform 0.48s cubic-bezier(0.16, 1, 0.3, 1); will-change: opacity, transform; }
+    .crede-reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
+    .crede-nav-link { position: relative; transition: color 0.14s ease; }
+    .crede-nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 99px; background: #110F25; transform: scaleX(0); transform-origin: center; transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .crede-nav-link.is-active { color: #110F25; }
+    .crede-nav-link.is-active::after { transform: scaleX(1); }
+    .crede-motto-gradient { background: linear-gradient(90deg, #FAF8F3 0%, #D3EDE2 48%, #E6DFF8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* Designer transition for Motto Deep-Dive */
+    @keyframes pillarEnter { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes spotlightPulse { 0% { box-shadow: 0 0 0 0 rgba(30, 111, 80, 0.38); } 55% { box-shadow: 0 0 0 12px rgba(30, 111, 80, 0); } 100% { box-shadow: 0 0 0 0 rgba(30, 111, 80, 0); } }
+    .motto-panel-enter { animation: pillarEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+    .motto-spotlight { animation: spotlightPulse 0.9s ease-out; }
+    .motto-upper-pill { cursor: pointer; transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease; }
+    .motto-upper-pill:hover { transform: translate3d(0, -2px, 0); background-color: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.35); }
+
+    @media (prefers-reduced-motion: reduce) { .crede-float, .crede-modal-pop { animation: none !important; } .crede-card-3d, .mini-site-card, .upi-tile, .crede-reveal { transition: none !important; opacity: 1 !important; transform: none !important; } #crede-scroll-progress { display: none; } }
+  </style>
+</head>
+<body class="bg-warm-ivory text-light-on-surface font-body antialiased selection:bg-pastel-lavender selection:text-on-pastel-lavender">
+  <div id="crede-scroll-progress" aria-hidden="true"></div>
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Minimal Sticky Header (Wordmark only — no emblem logo) -->
+    <header class="sticky top-0 z-40 bg-warm-ivory/95 border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl h-[72px] flex items-center justify-between gap-4">
+        <a href="#top" class="inline-flex items-center rounded-md py-1" aria-label="CREDÉ Home">
+          <span class="crede-wordmark text-[20px] text-light-primary font-extrabold leading-none">CRED<span class="text-success">É</span></span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-7">
+          <a href="#marketplace" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Platforms</a>
+          <a href="#pay-easy" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">UPI &amp; e-Banking</a>
+          <a href="#reward-estimator" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Estimator</a>
+          <a href="#dashboard" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Dashboard</a>
+          <a href="#privacy" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Privacy</a>
+          <a href="#support" class="crede-nav-link font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Support</a>
+        </nav>
+
+        <div id="nav-auth-desktop" class="hidden lg:flex items-center gap-2.5">
+          <button type="button" data-open-auth="signin" class="crede-btn rounded-full px-4 py-2 font-label text-label-lg text-light-primary hover:bg-soft-cream">Sign In</button>
+          <button type="button" data-open-auth="signup" class="crede-btn rounded-full bg-light-primary text-light-on-primary px-5 py-2 font-label text-label-lg hover:bg-light-primary-container">Get Started</button>
+        </div>
+
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden crede-btn inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-light-outline-variant text-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-drawer" hidden class="lg:hidden border-t border-light-outline-variant bg-warm-ivory px-gutter-lg py-5">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-3">
+          <a href="#marketplace" class="mobile-nav-link font-label text-label-lg py-1">Platforms</a>
+          <a href="#pay-easy" class="mobile-nav-link font-label text-label-lg py-1">UPI &amp; e-Banking</a>
+          <a href="#reward-estimator" class="mobile-nav-link font-label text-label-lg py-1">Estimator</a>
+          <a href="#dashboard" class="mobile-nav-link font-label text-label-lg py-1">Dashboard</a>
+          <a href="#privacy" class="mobile-nav-link font-label text-label-lg py-1">Privacy</a>
+          <a href="#support" class="mobile-nav-link font-label text-label-lg py-1">Support</a>
+          <div id="nav-auth-mobile" class="pt-3 border-t border-light-outline-variant flex flex-col gap-2">
+            <button type="button" data-open-auth="signin" class="crede-btn rounded-full bg-white border border-light-outline-variant py-2.5 font-label text-label-lg">Sign In</button>
+            <button type="button" data-open-auth="signup" class="crede-btn rounded-full bg-light-primary text-light-on-primary py-2.5 font-label text-label-lg">Get Started</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero with Finance-Themed 3D Canvas & Rohan Mishra Card -->
+      <section class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl pt-gutter-lg pb-section">
+        <div class="relative rounded-xl overflow-hidden border border-light-outline-variant bg-gradient-to-br from-warm-ivory via-soft-cream to-pastel-lavender/40 min-h-[500px] lg:min-h-[540px] flex items-center">
+          <canvas id="crede-3d-canvas" aria-hidden="true" class="absolute inset-0 z-0 w-full h-full pointer-events-none"></canvas>
+          <div class="absolute inset-0 z-[1] bg-gradient-to-r from-warm-ivory/90 via-warm-ivory/60 to-transparent pointer-events-none"></div>
+
+          <div class="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-gutter-lg sm:p-10 lg:p-12">
+            <div class="lg:col-span-7 flex flex-col items-start gap-5">
+              <span id="api-status-pill" class="inline-flex items-center gap-2 rounded-full bg-white border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span id="api-status-dot" class="w-2 h-2 rounded-full bg-light-secondary"></span>
+                <span id="api-status-text">Checking API…</span>
+              </span>
+
+              <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-primary text-balance">
+                Smarter shopping. Effortless payments.
+              </h1>
+
+              <p class="font-body text-body-lg text-light-on-surface-variant max-w-lg">
+                Browse India's top shopping sites, pay easily with UPI or e-Banking, and track clear rewards in one calm workspace.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="button" data-open-auth="signup" class="crede-btn inline-flex items-center gap-2 rounded-full bg-light-primary text-light-on-primary px-7 py-3.5 font-label text-label-lg hover:bg-light-primary-container">
+                  <span>Get Started</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </button>
+                <a href="#marketplace" class="crede-btn inline-flex items-center gap-2 rounded-full bg-white text-light-primary border border-light-outline-variant px-6 py-3.5 font-label text-label-lg hover:bg-soft-cream">
+                  <span>Explore Platforms</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Interactive 3D CREDÉ Signature Card -->
+            <div class="lg:col-span-5 flex flex-col items-center lg:items-end gap-3">
+              <div class="w-full max-w-[390px] crede-float" style="perspective: 1100px;">
+                <div id="crede-hero-card" role="button" tabindex="0" aria-pressed="false" aria-label="Interactive CREDÉ Signature card for Rohan Mishra. Click to flip." class="crede-card-3d relative w-full h-[238px] rounded-xl cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <!-- Front -->
+                  <div class="crede-card-face absolute inset-0 rounded-xl bg-gradient-to-br from-[#110F25] via-[#262247] to-[#173a2e] text-white p-6 border border-white/15 shadow-2xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="crede-wordmark text-label-lg font-extrabold">CRED<span class="text-muted-mint">É</span></span>
+                        <span class="font-label text-[11px] text-white/65 tracking-wider uppercase">Signature</span>
+                      </div>
+                      <span class="rounded-full bg-white/12 text-muted-mint px-2.5 py-0.5 font-label text-[11px]">Tokenized</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                      <svg width="42" height="30" viewBox="0 0 44 32" fill="none" aria-hidden="true">
+                        <rect x="0.5" y="0.5" width="43" height="31" rx="6.5" fill="#F4EFE6" stroke="#D5CFC6"></rect>
+                        <path d="M14 1V31M30 1V31M1 11H14M30 11H43M1 21H14M30 21H43M14 16H30" stroke="#7A777F" stroke-width="1"></path>
+                      </svg>
+                      <span class="material-symbols-outlined text-[24px] text-white/80" aria-hidden="true">contactless</span>
+                    </div>
+
+                    <p id="hero-card-number" class="font-mono text-headline-sm tracking-widest tabular-nums">•••• •••• •••• 4821</p>
+
+                    <div class="flex items-end justify-between gap-4">
+                      <div class="flex items-center gap-6">
+                        <div>
+                          <span class="block text-[10px] uppercase tracking-wider text-white/60">Cardholder</span>
+                          <span id="hero-card-holder" class="font-label text-label-lg tracking-wide">ROHAN MISHRA</span>
+                        </div>
+                        <div>
+                          <span class="block text-[10px] uppercase tracking-wider text-white/60">Valid Thru</span>
+                          <span id="hero-card-expiry" class="font-mono text-mono-sm tabular-nums">09/29</span>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <span class="font-headline font-bold italic text-[17px] tracking-tight text-muted-mint">VISA</span>
+                        <span class="block text-[9px] text-white/55 tracking-wider">DEMO TOKEN</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Back (Zero CVV/PIN stored or displayed) -->
+                  <div class="crede-card-face crede-card-back rounded-xl bg-gradient-to-br from-[#1d1935] to-[#110F25] text-white p-6 border border-white/15 shadow-2xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                      <span class="inline-flex items-center gap-1.5 font-label text-label-lg"><span class="material-symbols-outlined text-[18px] text-muted-mint" aria-hidden="true">verified_user</span>Latest Authorization</span>
+                      <span id="hero-back-status" class="rounded-full bg-pastel-lavender text-on-pastel-lavender px-2.5 py-0.5 font-label text-[11px]">Ready</span>
+                    </div>
+                    <div class="rounded-lg bg-white/10 p-3.5 flex flex-col gap-2 text-body-sm">
+                      <div class="flex justify-between"><span class="text-white/70">Holder</span><span class="font-label">Rohan Mishra</span></div>
+                      <div class="flex justify-between"><span class="text-white/70">Reference</span><span id="hero-back-ref" class="font-mono text-mono-sm">—</span></div>
+                      <div class="flex justify-between"><span class="text-white/70">Amount</span><span id="hero-back-amount" class="font-mono text-mono-sm">—</span></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-white/65">
+                      <span>Zero CVV / PIN stored</span>
+                      <span class="font-mono text-muted-mint">CREDÉ</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="crede-card-flip-btn" type="button" class="crede-btn inline-flex items-center gap-1.5 rounded-full bg-white border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-primary hover:bg-soft-cream">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">flip</span>
+                <span id="crede-card-flip-label">Flip card</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Eye-Catching Motto / Punchline Banner -->
+      <section aria-label="CREDÉ Motto" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl pb-section crede-reveal">
+        <div class="relative rounded-xl overflow-hidden bg-gradient-to-r from-[#110F25] via-[#231e40] to-[#16382d] border border-white/10 px-6 py-10 sm:px-10 sm:py-12 text-center shadow-lg">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1 font-label text-[11px] uppercase tracking-[0.22em] text-muted-mint mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-muted-mint"></span>
+            <span>Our Motto</span>
+          </div>
+          <h2 class="crede-motto-gradient font-headline text-[28px] sm:text-[40px] lg:text-[46px] font-bold leading-[1.12] tracking-[-0.03em] text-balance max-w-4xl mx-auto">
+            Shop Everywhere. Pay Effortlessly. Own Every Rupee.
+          </h2>
+          <p class="font-body text-body-md sm:text-body-lg text-white/75 max-w-2xl mx-auto mt-3.5">
+            One calm gateway connecting India's favorite stores with tokenized security and honest rewards.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+            <button type="button" data-motto-jump="security" class="motto-upper-pill rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 font-label text-label-sm text-white/90">Zero Card Sharing</button>
+            <button type="button" data-motto-jump="payments" class="motto-upper-pill rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 font-label text-label-sm text-muted-mint">UPI &amp; e-Banking Ready</button>
+            <button type="button" data-motto-jump="rewards" class="motto-upper-pill rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 font-label text-label-sm text-pastel-lavender">100% Transparent Rewards</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONE Unified Interactive E-Commerce Hub (All 9 Indian Mini-Sites) -->
+      <section id="marketplace" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
+          <div>
+            <h2 class="font-headline text-display-md-mobile lg:text-display-md text-light-primary">Explore Shopping Platforms</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant mt-1">Preview each Indian mini-site or open the official website directly in a new tab.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="platform-search" type="search" placeholder="Search Amazon, Myntra, Meesho…" aria-label="Search shopping platforms" class="w-full pl-9 pr-3 py-2 rounded-full border border-light-outline-variant bg-white text-body-sm focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="platform-filters" class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Filter shopping platforms">
+          <button type="button" data-cat="all" class="crede-btn rounded-full px-4 py-1.5 font-label text-label-sm bg-light-primary text-white border border-light-primary">All (9)</button>
+          <button type="button" data-cat="shopping" class="crede-btn rounded-full px-4 py-1.5 font-label text-label-sm bg-white text-light-primary border border-light-outline-variant hover:bg-soft-cream">Everyday Shopping</button>
+          <button type="button" data-cat="fashion" class="crede-btn rounded-full px-4 py-1.5 font-label text-label-sm bg-white text-light-primary border border-light-outline-variant hover:bg-soft-cream">Fashion &amp; Beauty</button>
+          <button type="button" data-cat="electronics" class="crede-btn rounded-full px-4 py-1.5 font-label text-label-sm bg-white text-light-primary border border-light-outline-variant hover:bg-soft-cream">Electronics</button>
+        </div>
+
+        <!-- Single Unified 3D Mini-Site Grid -->
+        <div id="platform-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- Cinematic Pay Easy Using UPI & e-Banking -->
+      <section id="pay-easy" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-gradient-to-br from-[#141129] via-[#201b3d] to-[#17302a] text-white p-7 sm:p-10">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 class="font-headline text-display-md-mobile lg:text-display-md text-white">Pay Easy Using UPI &amp; e-Banking</h2>
+              <p class="font-body text-body-lg text-white/75 mt-1">Select your preferred payment app to pre-fill the estimator below.</p>
+            </div>
+            <span id="upi-selected-pill" class="rounded-full bg-muted-mint text-on-muted-mint px-4 py-1.5 font-label text-label-sm shrink-0">Selected: Google Pay</span>
+          </div>
+
+          <div id="upi-rails-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- Compact Reward Estimator -->
+      <section id="reward-estimator" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-7 rounded-xl bg-white border border-light-outline-variant p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-primary">Estimate Eligible Rewards</h2>
+              <p id="calc-source-label" class="font-body text-body-sm text-light-on-surface-variant mt-1">Calculated in exact minor units (paise).</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-calc-store="Amazon" class="calc-store-btn crede-btn rounded-lg border border-light-primary bg-light-primary text-white py-2.5 font-label text-label-lg">Amazon</button>
+              <button type="button" data-calc-store="Flipkart" class="calc-store-btn crede-btn rounded-lg border border-light-outline-variant bg-soft-cream text-light-primary py-2.5 font-label text-label-lg">Flipkart</button>
+              <button type="button" data-calc-store="Myntra" class="calc-store-btn crede-btn rounded-lg border border-light-outline-variant bg-soft-cream text-light-primary py-2.5 font-label text-label-lg">Myntra</button>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <label for="calc-amount-slider" class="font-label text-label-lg text-light-primary">Amount (₹)</label>
+                <span id="calc-amount-display" class="font-headline text-headline-sm tabular-nums">₹10,000</span>
+              </div>
+              <input id="calc-amount-slider" type="range" min="1000" max="100000" step="500" value="10000" class="w-full accent-light-primary cursor-pointer">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-calc-preset="5000" class="calc-preset-btn crede-btn rounded-full bg-soft-cream border border-light-outline-variant px-3 py-1 font-mono text-mono-sm">₹5,000</button>
+                <button type="button" data-calc-preset="10000" class="calc-preset-btn crede-btn rounded-full bg-powder-blue border border-light-primary px-3 py-1 font-mono text-mono-sm text-on-powder-blue">₹10,000</button>
+                <button type="button" data-calc-preset="25000" class="calc-preset-btn crede-btn rounded-full bg-soft-cream border border-light-outline-variant px-3 py-1 font-mono text-mono-sm">₹25,000</button>
+                <button type="button" data-calc-preset="50000" class="calc-preset-btn crede-btn rounded-full bg-soft-cream border border-light-outline-variant px-3 py-1 font-mono text-mono-sm">₹50,000</button>
+              </div>
+            </div>
+
+            <select id="calc-method-select" aria-label="Payment method" class="rounded-lg border border-light-outline-variant bg-soft-cream px-3 py-2.5 font-body text-body-md text-light-primary">
+              <option value="UPI">UPI (Tokenized)</option>
+              <option value="Card">Own Card (Tokenized)</option>
+              <option value="NetBanking">e-Banking</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl bg-gradient-to-br from-powder-blue/45 via-white to-muted-mint/55 border border-light-outline-variant p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span id="calc-summary-label" class="font-label text-label-lg text-light-primary">Amazon • UPI</span>
+                <span id="calc-rate-badge" class="rounded-full bg-muted-mint text-on-muted-mint px-3 py-1 font-label text-label-sm tabular-nums">0.5% total</span>
+              </div>
+              <div class="rounded-lg bg-white border border-light-outline-variant p-4 flex flex-col gap-2.5 text-body-md">
+                <div class="flex justify-between"><span class="text-light-on-surface-variant">Order amount</span><span id="calc-row-total" class="font-mono text-mono-sm tabular-nums">₹10,000.00</span></div>
+                <div class="flex justify-between"><span class="text-light-on-surface-variant">Total reward</span><span id="calc-row-reward-total" class="font-mono text-mono-sm text-success tabular-nums">₹50.00</span></div>
+                <div class="flex justify-between text-body-sm"><span class="text-light-on-surface-variant">• Platform / Participant</span><span class="font-mono text-mono-sm tabular-nums"><span id="calc-row-reward-platform">₹20.00</span> / <span id="calc-row-reward-participant" class="text-success">₹30.00</span></span></div>
+                <div class="border-t border-light-outline-variant pt-2.5 flex justify-between items-center"><span class="font-headline text-title-md">Total to authorize</span><span id="calc-row-final" class="font-headline text-headline-lg tabular-nums">₹10,000.00</span></div>
+              </div>
+            </div>
+            <button type="button" id="calc-cta-btn" class="crede-btn w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-white py-3.5 font-label text-label-lg hover:bg-light-primary-container">
+              <span id="calc-cta-text">Authorize ₹10,000.00 (Demo)</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Customer Dashboard -->
+      <section id="dashboard" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <h2 class="font-headline text-display-md-mobile lg:text-display-md text-light-primary">Account Dashboard</h2>
+          <span id="dash-status-badge" class="rounded-full bg-soft-cream border border-light-outline-variant px-4 py-1.5 font-label text-label-sm text-light-on-surface-variant">Sign in required</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 rounded-xl bg-white border border-light-outline-variant p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 id="dash-greeting" class="font-headline text-headline-sm text-light-primary">Overview</h3>
+                <p id="dash-caption" class="font-body text-body-sm text-light-on-surface-variant">Sign in to load live account data.</p>
+              </div>
+              <span id="dash-payable" class="font-headline text-headline-lg tabular-nums">—</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-lg bg-soft-cream p-3"><span class="text-label-sm text-light-on-surface-variant block">Pending</span><b id="dash-pending" class="font-mono text-title-md tabular-nums">—</b></div>
+              <div class="rounded-lg bg-muted-mint/45 p-3"><span class="text-label-sm text-on-muted-mint block">Paid</span><b id="dash-paid" class="font-mono text-title-md tabular-nums">—</b></div>
+              <div class="rounded-lg bg-powder-blue/45 p-3"><span class="text-label-sm text-on-powder-blue block">Transactions</span><b id="dash-tx-count" class="font-mono text-title-md tabular-nums">—</b></div>
+            </div>
+
+            <div id="dash-actions" class="flex flex-wrap gap-2">
+              <button type="button" data-open-auth="signin" class="crede-btn rounded-full bg-light-primary text-white px-5 py-2 font-label text-label-sm">Sign In</button>
+            </div>
+
+            <div class="border-t border-light-outline-variant pt-3">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-headline text-title-md">Recent Transactions</h4>
+                <button type="button" id="dash-refresh-btn" hidden class="crede-btn font-label text-label-sm text-light-secondary hover:text-light-primary">Refresh</button>
+              </div>
+              <div id="dash-transactions" class="divide-y divide-light-outline-variant/60">
+                <p class="py-3 text-body-sm text-light-on-surface-variant">No live transactions loaded yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div class="rounded-xl bg-white border border-light-outline-variant p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline text-title-md">Tokenized Methods</h3>
+                <button type="button" id="add-method-btn" hidden class="crede-btn rounded-full bg-soft-cream border border-light-outline-variant px-3 py-1 font-label text-label-sm">+ Add</button>
+              </div>
+              <div id="dash-methods" class="flex flex-col gap-2 text-body-sm text-light-on-surface-variant">Sign in to view tokenized payment methods.</div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-light-outline-variant p-6 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline text-title-md">Notifications</h3>
+                <span id="dash-notif-count" class="rounded-full bg-soft-cream px-2.5 py-0.5 font-label text-label-sm">0</span>
+              </div>
+              <div id="dash-notifications" class="flex flex-col gap-2 max-h-48 overflow-y-auto text-body-sm text-light-on-surface-variant">Sign in to view notifications.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Privacy & Support -->
+      <section id="privacy" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-5 rounded-xl bg-soft-cream border border-light-outline-variant p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3">
+              <h2 class="font-headline text-headline-lg text-light-primary">Privacy &amp; Security</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Manage active sessions, TOTP MFA, and data consents. Zero raw card numbers, CVVs, or PINs stored.</p>
+            </div>
+            <div class="flex flex-col gap-2.5">
+              <button type="button" id="open-privacy-btn" class="crede-btn rounded-lg bg-white border border-light-outline-variant p-3.5 flex items-center justify-between hover:border-light-primary">
+                <span class="font-label text-label-lg">Active Sessions &amp; Consents</span>
+                <span id="privacy-sessions-badge" class="rounded-full bg-muted-mint text-on-muted-mint px-2.5 py-0.5 text-label-sm">Manage</span>
+              </button>
+              <button type="button" id="open-mfa-btn" class="crede-btn rounded-lg bg-white border border-light-outline-variant p-3.5 flex items-center justify-between hover:border-light-primary">
+                <span class="font-label text-label-lg">Multi-Factor Auth (TOTP)</span>
+                <span id="privacy-mfa-badge" class="rounded-full bg-powder-blue text-on-powder-blue px-2.5 py-0.5 text-label-sm">Setup</span>
+              </button>
+              <div id="admin-console-slot"></div>
+            </div>
+          </div>
+
+          <form id="support-form" class="lg:col-span-7 rounded-xl bg-white border border-light-outline-variant p-6 sm:p-7 flex flex-col gap-4">
+            <h2 id="support" class="font-headline text-headline-lg text-light-primary">Support</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Email</span><input id="sup-email" type="email" required placeholder="rohan@example.com" class="rounded-lg border border-light-outline-variant bg-soft-cream/40 px-3 py-2 text-body-md"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Subject</span><input id="sup-subject" type="text" required minlength="3" maxlength="120" placeholder="How can we help?" class="rounded-lg border border-light-outline-variant bg-soft-cream/40 px-3 py-2 text-body-md"></label>
+            </div>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Message</span><textarea id="sup-message" rows="3" required minlength="10" maxlength="2000" placeholder="Share details (never include OTPs, PINs, or CVVs)…" class="rounded-lg border border-light-outline-variant bg-soft-cream/40 px-3 py-2 text-body-md"></textarea></label>
+            <div id="sup-feedback" hidden class="rounded-lg px-3.5 py-2 text-body-sm"></div>
+            <div class="flex justify-end">
+              <button id="sup-submit-btn" type="submit" class="crede-btn rounded-full bg-light-primary text-white px-6 py-2.5 font-label text-label-lg hover:bg-light-primary-container">Send Request</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <!-- Detailed Motto Deep-Dive Section (Designer Transition Target from Upper Motto Pills) -->
+      <section id="motto-deep-dive" class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-section border-t border-light-outline-variant crede-reveal">
+        <div id="motto-dive-shell" class="rounded-xl overflow-hidden bg-gradient-to-br from-[#110F25] via-[#211c3c] to-[#14332a] text-white border border-white/10 p-7 sm:p-10 lg:p-12 shadow-xl">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 font-label text-[11px] uppercase tracking-[0.2em] text-muted-mint mb-3">Inside Our Motto</span>
+              <h2 class="font-headline text-display-md-mobile lg:text-display-md text-white text-balance">Built on three non-negotiable promises.</h2>
+            </div>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="CREDÉ motto pillars">
+              <button type="button" data-motto-tab="security" role="tab" aria-selected="true" class="motto-tab crede-btn rounded-full px-4 py-2 font-label text-label-sm bg-white text-light-primary">Zero Card Sharing</button>
+              <button type="button" data-motto-tab="payments" role="tab" aria-selected="false" class="motto-tab crede-btn rounded-full px-4 py-2 font-label text-label-sm bg-white/10 text-white border border-white/15 hover:bg-white/20">UPI &amp; e-Banking</button>
+              <button type="button" data-motto-tab="rewards" role="tab" aria-selected="false" class="motto-tab crede-btn rounded-full px-4 py-2 font-label text-label-sm bg-white/10 text-white border border-white/15 hover:bg-white/20">Transparent Rewards</button>
+            </div>
+          </div>
+
+          <div id="motto-panel-security" class="motto-panel motto-panel-enter grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-7 rounded-xl bg-white/8 border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div>
+                <span class="font-mono text-label-sm text-pastel-lavender">PILLAR 01 · SECURITY</span>
+                <h3 class="font-headline text-headline-lg text-white mt-2">Zero Card Sharing. Ever.</h3>
+                <p class="font-body text-body-lg text-white/78 mt-3">Your financial credentials belong solely to you. CREDÉ never collects, rents, lends, or exposes raw card numbers, CVVs, PINs, OTPs, or banking passwords — and actively blocks those fields at the API boundary.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <span class="rounded-full bg-pastel-lavender/20 border border-pastel-lavender/30 px-3 py-1 text-label-sm text-pastel-lavender">Tokenized Refs Only</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">Argon2id Password Hashing</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">TOTP MFA Ready</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-1 gap-3.5">
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-muted-mint block">PCI-Boundary Guard</b><p class="text-body-sm text-white/75 mt-1">Middleware rejects any request payload containing PAN, CVV, PIN, or magnetic-stripe keys with HTTP 400.</p></div>
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-pastel-lavender block">Rotating Sessions</b><p class="text-body-sm text-white/75 mt-1">Short-lived JWTs + rotating HttpOnly refresh tokens with automatic reuse-attack family revocation.</p></div>
+            </div>
+          </div>
+
+          <div id="motto-panel-payments" hidden class="motto-panel grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-7 rounded-xl bg-white/8 border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div>
+                <span class="font-mono text-label-sm text-muted-mint">PILLAR 02 · PAYMENTS</span>
+                <h3 class="font-headline text-headline-lg text-white mt-2">UPI &amp; e-Banking Built for India.</h3>
+                <p class="font-body text-body-lg text-white/78 mt-3">Authorize smoothly through licensed PSP and bank flows across Google Pay, PhonePe, Navi UPI, Paytm, BHIM, Amazon Pay, CRED UPI, and major Indian NetBanking rails — keeping every PIN and password inside your bank or UPI app.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <span class="rounded-full bg-muted-mint/20 border border-muted-mint/30 px-3 py-1 text-label-sm text-muted-mint">PSP Intent Authorization</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">HMAC Webhook Verification</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">Idempotent Retries</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-1 gap-3.5">
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-muted-mint block">Zero Frontend Trust</b><p class="text-body-sm text-white/75 mt-1">Payments are confirmed only after verified provider responses or authenticated raw-body HMAC webhooks.</p></div>
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-powder-blue block">All 9 Indian Stores</b><p class="text-body-sm text-white/75 mt-1">Direct HTTPS navigation to Amazon.in, Flipkart, Myntra, Ajio, Meesho, Nykaa, Tata CLiQ, Croma, and Reliance Digital.</p></div>
+            </div>
+          </div>
+
+          <div id="motto-panel-rewards" hidden class="motto-panel grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-7 rounded-xl bg-white/8 border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div>
+                <span class="font-mono text-label-sm text-pastel-lavender">PILLAR 03 · TRANSPARENCY</span>
+                <h3 class="font-headline text-headline-lg text-white mt-2">100% Transparent Rewards.</h3>
+                <p class="font-body text-body-lg text-white/78 mt-3">No hidden math and no inflated promises. Every eligible reward is calculated using exact integer minor-unit (paise) basis points from configurable campaigns — separating pending accruals from withdrawable payable balances.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <span class="rounded-full bg-pastel-lavender/20 border border-pastel-lavender/30 px-3 py-1 text-label-sm text-pastel-lavender">Zero Floating-Point Drift</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">Double-Entry Ledger</span>
+                <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-label-sm text-white/85">Automatic Refund Reversals</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-1 gap-3.5">
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-muted-mint block">Exact Split Example</b><p class="text-body-sm text-white/75 mt-1 font-mono">₹10,000 × 0.5% = ₹50.00 (₹20 platform + ₹30 participant)</p></div>
+              <div class="rounded-xl bg-white/8 border border-white/12 p-5"><b class="font-headline text-title-md text-pastel-lavender block">Immutable Audit Trail</b><p class="text-body-sm text-white/75 mt-1">Every movement posts balanced debit/credit journal entries; adjustments use reversing entries, never silent edits.</p></div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-white/12 flex flex-wrap items-center justify-between gap-3">
+            <span class="font-body text-label-sm text-white/65">Own every rupee with clarity, consent, and verifiable engineering.</span>
+            <a href="#top" class="crede-btn inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 font-label text-label-sm text-white hover:bg-white/20">Back to top ↑</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-light-outline-variant bg-soft-cream">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg lg:px-gutter-xl py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <span class="crede-wordmark text-title-md text-light-primary font-extrabold">CRED<span class="text-light-secondary">É</span></span>
+        <div class="flex flex-wrap items-center gap-5 font-label text-label-sm text-light-on-surface-variant">
+          <a href="#marketplace" class="hover:text-light-primary">Platforms</a>
+          <a href="#pay-easy" class="hover:text-light-primary">UPI &amp; e-Banking</a>
+          <a href="#dashboard" class="hover:text-light-primary">Dashboard</a>
+          <a href="#privacy" class="hover:text-light-primary">Privacy</a>
+          <span>© 2026 CREDÉ</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Creative Split-Screen Auth Modal (zero blur lag) -->
+  <div id="auth-modal" hidden class="crede-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="crede-modal-pop w-full max-w-[800px] rounded-xl overflow-hidden bg-white border border-light-outline-variant shadow-2xl relative grid grid-cols-1 md:grid-cols-12">
+      <button type="button" data-close-modal="auth-modal" aria-label="Close" class="crede-btn z-20 absolute right-4 top-4 w-8 h-8 rounded-full bg-soft-cream text-light-primary inline-flex items-center justify-center hover:bg-pastel-lavender">×</button>
+
+      <div class="hidden md:flex md:col-span-5 bg-gradient-to-br from-[#110F25] via-[#262145] to-[#173a2e] text-white p-7 flex-col justify-between">
+        <span class="crede-wordmark text-title-md font-extrabold">CRED<span class="text-muted-mint">É</span></span>
+        <div class="flex flex-col gap-4">
+          <div class="rounded-xl bg-white/10 border border-white/15 p-4" style="transform: rotate(-2.5deg);">
+            <div class="flex justify-between text-[11px] text-white/70 mb-2"><span>CREDÉ Signature</span><span class="text-muted-mint">VISA</span></div>
+            <div class="font-mono text-title-md tracking-widest">•••• •••• •••• 4821</div>
+            <div class="text-[11px] text-white/80 mt-2">ROHAN MISHRA</div>
+          </div>
+          <h4 class="font-headline text-headline-sm leading-snug">One calm hub for Indian shopping &amp; payments.</h4>
+          <p class="text-body-sm text-white/75">Argon2id auth · Tokenized methods · Zero CVV storage</p>
+        </div>
+        <span class="text-[11px] text-white/55">Licensed PSP flow</span>
+      </div>
+
+      <div class="md:col-span-7 p-7 flex flex-col justify-center">
+        <h3 id="auth-modal-title" class="font-headline text-headline-lg text-light-primary">Welcome back</h3>
+        <p id="auth-modal-copy" class="font-body text-body-sm text-light-on-surface-variant mt-1">Sign in to access your dashboard.</p>
+
+        <div class="grid grid-cols-3 gap-1.5 my-4 p-1 rounded-full bg-soft-cream border border-light-outline-variant">
+          <button type="button" data-auth-tab="signin" class="crede-btn rounded-full py-1.5 font-label text-label-sm">Sign In</button>
+          <button type="button" data-auth-tab="signup" class="crede-btn rounded-full py-1.5 font-label text-label-sm">Sign Up</button>
+          <button type="button" data-auth-tab="waitlist" class="crede-btn rounded-full py-1.5 font-label text-label-sm">Waitlist</button>
+        </div>
+
+        <div id="auth-error" hidden class="rounded-lg bg-[#FFDAD6] text-[#93000A] px-3 py-2 text-body-sm mb-3"></div>
+
+        <form id="auth-form" class="flex flex-col gap-3">
+          <div id="auth-name-row" hidden class="grid grid-cols-2 gap-2.5">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">First name</span><input id="auth-first" type="text" placeholder="Rohan" class="rounded-lg border border-light-outline-variant px-3 py-2 text-body-md"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Last name</span><input id="auth-last" type="text" placeholder="Mishra" class="rounded-lg border border-light-outline-variant px-3 py-2 text-body-md"></label>
+          </div>
+          <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Email</span><input id="auth-email" type="email" required placeholder="rohan@example.com" autocomplete="email" class="rounded-lg border border-light-outline-variant px-3 py-2 text-body-md"></label>
+          <label id="auth-pw-wrap" class="flex flex-col gap-1"><span id="auth-pw-label" class="font-label text-label-sm">Password</span><input id="auth-password" type="password" placeholder="••••••••••" autocomplete="current-password" class="rounded-lg border border-light-outline-variant px-3 py-2 text-body-md"></label>
+          <div id="auth-pw-strength-wrap" hidden class="flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-soft-cream overflow-hidden"><div id="auth-pw-strength-bar" class="h-full w-0 bg-warning transition-all duration-150"></div></div>
+            <span id="auth-pw-strength-label" class="font-label text-label-sm text-light-secondary">Min 10 chars</span>
+          </div>
+          <label id="auth-mfa-wrap" hidden class="flex flex-col gap-1"><span class="font-label text-label-sm">MFA code (optional)</span><input id="auth-mfa" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="rounded-lg border border-light-outline-variant px-3 py-2 font-mono"></label>
+          <button id="auth-submit-btn" type="submit" class="crede-btn w-full rounded-full bg-light-primary text-white py-3 font-label text-label-lg hover:bg-light-primary-container mt-1">Sign In</button>
+          <div id="auth-demo-row" class="grid grid-cols-2 gap-2">
+            <button type="button" id="fill-demo-customer" class="crede-btn rounded-full bg-soft-cream border border-light-outline-variant py-1.5 font-label text-label-sm">Demo Customer</button>
+            <button type="button" id="fill-demo-admin" class="crede-btn rounded-full bg-soft-cream border border-light-outline-variant py-1.5 font-label text-label-sm">Demo Admin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini-Site / Privacy / MFA / Admin Modal -->
+  <div id="panel-modal" hidden class="crede-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <div class="crede-modal-pop w-full max-w-[580px] max-h-[86vh] overflow-y-auto rounded-xl bg-white border border-light-outline-variant p-6 sm:p-7 shadow-2xl relative">
+      <button type="button" data-close-modal="panel-modal" aria-label="Close" class="crede-btn absolute right-4 top-4 w-8 h-8 rounded-full bg-soft-cream text-light-primary inline-flex items-center justify-center hover:bg-pastel-lavender">×</button>
+      <p id="panel-eyebrow" class="font-label text-label-sm uppercase tracking-widest text-light-secondary">CREDÉ</p>
+      <h3 id="panel-title" class="font-headline text-headline-lg text-light-primary mt-0.5 mb-4">Details</h3>
+      <div id="panel-body" class="font-body text-body-sm text-light-on-surface-variant flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <div id="crede-toast" role="status" aria-live="polite" class="crede-toast rounded-full bg-light-primary text-white px-5 py-2.5 font-label text-label-sm shadow-xl"></div>
+
+  <script src="crede-api.js"></script>
+  <script src="crede-3d.js" defer></script>
+  <script src="crede-app.js" defer></script>
+</body>
+</html>

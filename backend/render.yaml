@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: crede-api
+    runtime: node
+    plan: starter
+    rootDir: backend
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && node dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: 'false'
+      - key: PORT
+        value: '4000'
+      - key: API_PREFIX
+        value: api/v1
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: REDIS_ENABLED
+        value: 'false'
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY_HEX
+        sync: false
+      - key: WEBHOOK_SECRET_SIMULATED
+        generateValue: true
+      - key: WEBHOOK_SECRET_MARKETPLACE_DEMO
+        generateValue: true
